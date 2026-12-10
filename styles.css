@@ -128,75 +128,76 @@ button[role="tab"] {color:var(--lima-muted)!important;}
 button[role="tab"][aria-selected="true"] {color:var(--lima-forest)!important;border-bottom-color:var(--lima-forest)!important;}
 
 
-/* =====================================================
-   LIMA â€” precise text contrast correction
-   Keep the existing design, dark input fields and white
-   sidebar text. Only improve labels and muted text on
-   the LIGHT main canvas.
-   ===================================================== */
-
-/* Main-canvas field labels: dark text on the cream background */
-section.main [data-testid="stWidgetLabel"],
-section.main [data-testid="stWidgetLabel"] p,
-section.main [data-testid="stWidgetLabel"] span,
-section.main .stTextInput > label,
-section.main .stTextArea > label,
-section.main .stNumberInput > label,
-section.main .stSelectbox > label,
-section.main .stMultiSelect > label,
-section.main .stDateInput > label,
-section.main .stTimeInput > label,
-section.main .stRadio > label,
-section.main .stCheckbox > label,
-section.main .stSlider > label,
-section.main .stFileUploader > label,
-section.main [data-testid="stForm"] label {
-  color: #293A32 !important;
+/* FINAL LABEL FIX â€” target Streamlit's actual widget label markup.
+   Preserve cream canvas, dark controls, white control text and sidebar. */
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stWidgetLabel"],
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stWidgetLabel"] *,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stWidgetLabel"] p,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stWidgetLabel"] span,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stTextInput"] label,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stNumberInput"] label,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stSelectbox"] label,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stMultiSelect"] label,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stTextArea"] label,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stDateInput"] label,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stTimeInput"] label,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stSlider"] label,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stRadio"] > label,
+.stApp [data-testid="stAppViewContainer"] section.main
+[data-testid="stCheckbox"] > label {
+  color: #26352D !important;
+  -webkit-text-fill-color: #26352D !important;
   opacity: 1 !important;
-  -webkit-text-fill-color: #293A32 !important;
+  visibility: visible !important;
+  filter: none !important;
 }
 
-/* Captions and helper text on the cream canvas */
-section.main [data-testid="stCaptionContainer"],
-section.main [data-testid="stCaptionContainer"] p,
-section.main .stCaption,
-section.main small,
-section.main [data-testid="stHelp"],
-section.main [data-testid="stTooltipContent"] {
-  color: #5D6A62 !important;
+/* Streamlit sometimes puts the visible label in a paragraph nested
+   under a label element rather than the widget-label test id. */
+.stApp [data-testid="stAppViewContainer"] section.main
+label p,
+.stApp [data-testid="stAppViewContainer"] section.main
+label span,
+.stApp [data-testid="stAppViewContainer"] section.main
+label div {
+  color: #26352D !important;
+  -webkit-text-fill-color: #26352D !important;
   opacity: 1 !important;
-  -webkit-text-fill-color: #5D6A62 !important;
+  visibility: visible !important;
 }
 
-/* Informational alert: light blue panel with dark readable text */
-section.main [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]),
-section.main [data-testid="stAlert"]:has(svg[aria-label*="info"]),
-section.main [data-testid="stAlert"]:has(svg[title*="info"]) {
-  background: #EAF0F5 !important;
-  border: 1px solid #D3DEE8 !important;
-}
-section.main [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) p,
-section.main [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) span,
-section.main [data-testid="stAlert"]:has(svg[aria-label*="info"]) p,
-section.main [data-testid="stAlert"]:has(svg[aria-label*="info"]) span,
-section.main [data-testid="stAlert"]:has(svg[title*="info"]) p,
-section.main [data-testid="stAlert"]:has(svg[title*="info"]) span {
-  color: #293A32 !important;
-  opacity: 1 !important;
-  -webkit-text-fill-color: #293A32 !important;
-}
-
-/* Preserve white text in dark input controls */
-section.main input,
-section.main textarea,
-section.main [data-baseweb="select"] input,
-section.main [data-baseweb="select"] [role="combobox"],
-section.main [data-baseweb="select"] div[class*="singleValue"],
-section.main [data-baseweb="select"] div[class*="placeholder"] {
-  color: #F7F5EF !important;
-  -webkit-text-fill-color: #F7F5EF !important;
+/* Explicitly keep sidebar navigation and brand copy white. */
+.stApp [data-testid="stSidebar"] p,
+.stApp [data-testid="stSidebar"] label,
+.stApp [data-testid="stSidebar"] label *,
+.stApp [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
+.stApp [data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+.stApp [data-testid="stSidebar"] [data-testid="stWidgetLabel"] * {
+  color: #F8F7F1 !important;
+  -webkit-text-fill-color: #F8F7F1 !important;
   opacity: 1 !important;
 }
 
-/* Preserve existing dark-green sidebar and its white navigation text:
-   intentionally no sidebar color overrides here. */
+/* Keep entered text white inside the existing dark form controls. */
+.stApp section.main input,
+.stApp section.main textarea,
+.stApp section.main [data-baseweb="select"] [role="combobox"],
+.stApp section.main [data-baseweb="select"] div[class*="singleValue"] {
+  color: #F8F7F1 !important;
+  -webkit-text-fill-color: #F8F7F1 !important;
+  opacity: 1 !important;
+}
