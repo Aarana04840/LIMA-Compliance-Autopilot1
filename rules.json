@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "title": "LIMA Assumption 1 screening rule base",
+    "basis": "Compliance Autopilot Build Spec for Assumptions 1 and 3 (Munich), dated 9 December 2026",
+    "status": "Prototype screening rules only; verify current official requirements before real project use"
+  },
+  "KFN_QNG": {
+    "gwp_limit_kg_co2e_m2_year": 24,
+    "reference_period_years": 50,
+    "scope_note": "The prototype calculation uses material A1-A3 data only. The official KFN/QNG whole-life assessment includes a wider scope and energy assessment; this screening value is not proof of eligibility or compliance.",
+    "source_reference": "KfW Klimafreundlicher Neubau 297/298 and QNG, as identified in the supplied build specification",
+    "validity_note": "Threshold and programme details must be checked against the current official requirements."
+  },
+  "QNG_313": {
+    "regulated_watchout_terms": ["qng 3.1.3", "voc", "biocide", "biocides", "isocyanate", "svhc", "heavy metals"],
+    "red_watchout_terms": ["exclusion list", "svhc", "prohibited", "banned"],
+    "recognized_label_terms": ["emicode ec1", "blauer engel", "natureplus"],
+    "examples_from_specification": ["EMICODE EC1 for floor adhesives", "facade paint VOC at or below 30 g/l"],
+    "source_reference": "QNG Annex 3.1.3 Schadstoffvermeidung in Baumaterialien",
+    "validity_note": "A watch-out or label is only a screening clue. Product-specific evidence and applicable product group must be checked."
+  },
+  "DGNB_ENV12": {
+    "criteria": ["ENV1.1 life-cycle assessment", "ENV1.2 local environmental pollutant risks"],
+    "source_reference": "DGNB ENV1.1 / ENV1.2, as identified in the supplied build specification",
+    "validity_note": "This prototype does not implement the complete DGNB assessment methodology."
+  },
+  "EPBD_2028": {
+    "area_threshold_m2": 1000,
+    "start_year": 2028,
+    "scope_note": "Disclosure for new buildings over 1,000 m² from 2028; all new buildings from 2030, according to the supplied specification.",
+    "source_reference": "EPBD recast (EU 2024/1275), as identified in the supplied build specification",
+    "validity_note": "National implementation and current applicability must be verified."
+  },
+  "MUNICH_OEKO": {
+    "trigger": "City-owned plot",
+    "timber_share_field": true,
+    "source_reference": "Munich Ökologischer Kriterienkatalog",
+    "validity_note": "The prototype records a project reminder; plot-specific purchase or leasehold documents determine the binding criteria."
+  },
+  "MUNICH_FKG": {
+    "status_in_supplied_spec": "Paused since 10 November 2026",
+    "next_check": "January 2027",
+    "display_text": "Check again in 2027; do not treat as currently available.",
+    "source_reference": "Munich funding (FKG), as described in the supplied build specification"
+  }
+}

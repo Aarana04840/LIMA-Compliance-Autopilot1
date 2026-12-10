@@ -1,0 +1,278 @@
+/* =====================================================
+   LIMA | ARCHITECTURE STUDIO â€” refined contrast edition
+   ===================================================== */
+   :root {
+    --lima-forest:#203B31; --lima-forest-2:#2D4A3D;
+    --lima-sage:#A8B9A5; --lima-sage-pale:#E8EEE6;
+    --lima-cream:#F5F3EC; --lima-paper:#FFFEFA;
+    --lima-ink:#26352D; --lima-muted:#66756B;
+    --lima-line:#DDE2D8; --lima-sand:#D7BE91;
+    --lima-rust:#A96E55; --lima-amber-bg:#F4E9CC;
+    --lima-amber-ink:#674B1D; --lima-green-bg:#E2EDE3;
+    --lima-green-ink:#28523A; --lima-red-bg:#F4E4DF;
+    --lima-red-ink:#813F32;
+  }
+  
+  /* Overall canvas and typography */
+  .stApp {background:var(--lima-cream)!important;color:var(--lima-ink)!important;}
+  .block-container {max-width:1480px;padding-top:2.5rem;padding-bottom:4rem;}
+  html,body,[class*="css"] {font-family:Inter,"Avenir Next",Avenir,sans-serif;}
+  section.main h1,section.main h2,section.main h3 {
+    font-family:Georgia,"Times New Roman",serif!important;color:var(--lima-forest)!important;
+    letter-spacing:-.035em;font-weight:500!important;
+  }
+  section.main h1 {font-size:clamp(2.35rem,4vw,3.35rem)!important;line-height:1.06;margin-bottom:.5rem;}
+  section.main h2 {font-size:1.85rem!important;margin-top:1.7rem;}
+  section.main h3 {font-size:1.35rem!important;}
+  section.main p,section.main li {color:var(--lima-ink)!important;line-height:1.65;}
+  .subtitle {color:var(--lima-muted)!important;font-size:1rem;max-width:850px;line-height:1.65;}
+  
+  /* Sidebar */
+  [data-testid="stSidebar"],[data-testid="stSidebar"]>div:first-child {background:var(--lima-forest)!important;}
+  [data-testid="stSidebar"] p,[data-testid="stSidebar"] label,
+  [data-testid="stSidebar"] label *,[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+  [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
+  [data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+  [data-testid="stSidebar"] [data-testid="stWidgetLabel"] * {
+   color:#F8F7F1!important;opacity:1!important;visibility:visible!important;
+  }
+  [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 {color:#fff!important;font-family:Georgia,serif!important;}
+  [data-testid="stSidebar"] [role="radiogroup"] {gap:.3rem;}
+  [data-testid="stSidebar"] [role="radiogroup"] label {padding:.58rem .72rem;border-radius:9px;}
+  [data-testid="stSidebar"] [role="radiogroup"] label:hover {background:rgba(255,255,255,.09);}
+  [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:rgba(232,238,230,.16);border-left:3px solid var(--lima-sand);}
+  [data-testid="stSidebar"] hr {border-color:rgba(255,255,255,.18)!important;}
+  [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {color:#D4DDD4!important;}
+  
+  /* Readability: dark, visible labels and options across Streamlit versions.
+     Avoid relying on section.main because some widget labels render outside it. */
+  [data-testid="stWidgetLabel"],
+  [data-testid="stWidgetLabel"] *,
+  [data-testid="stRadio"] label,
+  [data-testid="stRadio"] label *,
+  [data-testid="stCheckbox"] label,
+  [data-testid="stCheckbox"] label *,
+  [data-testid="stMultiSelect"] label,
+  [data-testid="stMultiSelect"] label *,
+  [data-testid="stSelectbox"] label,
+  [data-testid="stSelectbox"] label *,
+  [data-testid="stTextInput"] label,
+  [data-testid="stTextArea"] label,
+  [data-testid="stSlider"] label,
+  [role="radiogroup"] label,
+  [role="radiogroup"] label *,
+  [data-testid="stMarkdownContainer"],
+  [data-testid="stMarkdownContainer"] p,
+  [data-testid="stMarkdownContainer"] li,
+  [data-testid="stMarkdownContainer"] span,
+  [data-testid="stMarkdownContainer"] strong {
+    color:var(--lima-ink)!important;
+    -webkit-text-fill-color:var(--lima-ink)!important;
+    opacity:1!important;
+    visibility:visible!important;
+  }
+  [data-testid="stRadio"] [role="radio"]+div,
+  [data-testid="stRadio"] [role="radio"]+div *,
+  [role="radiogroup"] [data-testid="stMarkdownContainer"],
+  [role="radiogroup"] [data-testid="stMarkdownContainer"] * {
+    color:var(--lima-ink)!important;
+    -webkit-text-fill-color:var(--lima-ink)!important;
+    opacity:1!important;
+  }
+  [data-testid="stTextArea"] textarea,
+  [data-testid="stTextInput"] input {
+    color:var(--lima-ink)!important;
+    -webkit-text-fill-color:var(--lima-ink)!important;
+    background:#FFFEFA!important;
+  }
+  [data-testid="stTextArea"] textarea::placeholder,
+  [data-testid="stTextInput"] input::placeholder {
+    color:#718076!important;
+    -webkit-text-fill-color:#718076!important;
+    opacity:1!important;
+  }
+  
+  /* Cards and metrics */
+  [data-testid="stVerticalBlockBorderWrapper"] {
+   background:var(--lima-paper)!important;border:1px solid var(--lima-line)!important;
+   border-radius:16px!important;box-shadow:0 6px 22px rgba(32,59,49,.045)!important;
+  }
+  [data-testid="stMetric"] {background:var(--lima-paper)!important;border:1px solid var(--lima-line)!important;
+   border-radius:14px!important;padding:1.05rem 1.15rem!important;box-shadow:0 5px 18px rgba(32,59,49,.035)!important;}
+  [data-testid="stMetricLabel"],[data-testid="stMetricLabel"] *,[data-testid="stMetricValue"] {color:var(--lima-forest)!important;}
+  [data-testid="stMetricLabel"] {font-size:.82rem;letter-spacing:.025em;}
+  [data-testid="stMetricValue"] {font-family:Georgia,serif;font-size:2rem;}
+  
+  /* Inputs */
+  [data-baseweb="select"]>div,[data-baseweb="input"]>div,[data-baseweb="textarea"] {
+   background:var(--lima-paper)!important;border:1px solid #D4DBD1!important;border-radius:10px!important;
+  }
+  [data-baseweb="select"] *,[data-baseweb="input"] input,[data-baseweb="textarea"] textarea {
+   color:var(--lima-ink)!important;opacity:1!important;
+  }
+  [data-baseweb="tag"] {background:var(--lima-sage-pale)!important;}
+  [data-baseweb="tag"] * {color:var(--lima-forest)!important;}
+  
+  /* Buttons */
+  .stButton>button,[data-testid="stFormSubmitButton"] button {
+   background:var(--lima-forest)!important;color:#fff!important;border:1px solid var(--lima-forest)!important;
+   border-radius:10px!important;padding:.58rem 1.1rem;font-weight:600;transition:all .18s ease;
+  }
+  .stButton>button:hover,[data-testid="stFormSubmitButton"] button:hover {
+   background:var(--lima-forest-2)!important;border-color:var(--lima-forest-2)!important;
+   box-shadow:0 5px 14px rgba(32,59,49,.15);transform:translateY(-1px);
+  }
+  
+  /* Status messages: replace Streamlit's pale-yellow/white warning treatment */
+  [data-testid="stAlert"] {border-radius:12px!important;border:1px solid transparent!important;}
+  [data-testid="stAlert"] [data-testid="stMarkdownContainer"],
+  [data-testid="stAlert"] [data-testid="stMarkdownContainer"] * {opacity:1!important;}
+  div[data-testid="stAlert"]:has(svg[ data-testid ]) {color:var(--lima-ink)!important;}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]),
+  [data-testid="stAlert"]:has(svg[aria-label*="warning"]),
+  [data-testid="stAlert"]:has(svg[title*="warning"]) {
+   background:var(--lima-amber-bg)!important;border-color:#E4D4A9!important;color:var(--lima-amber-ink)!important;
+  }
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) *,
+  [data-testid="stAlert"]:has(svg[aria-label*="warning"]) *,
+  [data-testid="stAlert"]:has(svg[title*="warning"]) * {color:var(--lima-amber-ink)!important;}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {background:var(--lima-green-bg)!important;border-color:#C8DCCB!important;}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) * {color:var(--lima-green-ink)!important;}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) {background:var(--lima-red-bg)!important;border-color:#E6C9C0!important;}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) * {color:var(--lima-red-ink)!important;}
+  
+  /* Data, dividers, expanders and tabs */
+  hr {border-color:var(--lima-line)!important;margin:1.45rem 0!important;}
+  [data-testid="stDataFrame"] {border:1px solid var(--lima-line);border-radius:12px;overflow:hidden;}
+  [data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] * {color:var(--lima-muted)!important;}
+  .stProgress>div>div>div {background:var(--lima-forest)!important;}
+  [data-testid="stExpander"] {background:var(--lima-paper)!important;border:1px solid var(--lima-line)!important;border-radius:12px!important;}
+  [data-testid="stExpander"] summary,[data-testid="stExpander"] summary * {color:var(--lima-forest)!important;}
+  button[role="tab"] {color:var(--lima-muted)!important;}
+  button[role="tab"][aria-selected="true"] {color:var(--lima-forest)!important;border-bottom-color:var(--lima-forest)!important;}
+  
+  
+  /* =====================================================
+     CHECKBOX CONTRAST PATCH v2
+     Do not scope to section.main: Streamlit versions differ in
+     their main-section classes and may render widget labels outside it.
+     ===================================================== */
+  [data-testid="stCheckbox"],
+  [data-testid="stCheckbox"] label,
+  [data-testid="stCheckbox"] label > div,
+  [data-testid="stCheckbox"] label [data-testid="stMarkdownContainer"],
+  [data-testid="stCheckbox"] label [data-testid="stMarkdownContainer"] p,
+  [data-testid="stCheckbox"] label p,
+  [data-testid="stCheckbox"] label span,
+  [data-testid="stCheckbox"] label div {
+    color: #26352D !important;
+    -webkit-text-fill-color: #26352D !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  [data-testid="stCheckbox"] label {
+    background: transparent !important;
+  }
+  [data-testid="stCheckbox"] label:hover,
+  [data-testid="stCheckbox"] label:hover * {
+    color: #203B31 !important;
+    -webkit-text-fill-color: #203B31 !important;
+  }
+  [data-testid="stCheckbox"] input {
+    accent-color: #203B31 !important;
+  }
+  [data-testid="stCheckbox"]:has(input:disabled) label,
+  [data-testid="stCheckbox"]:has(input:disabled) label * {
+    color: #66756B !important;
+    -webkit-text-fill-color: #66756B !important;
+    opacity: 1 !important;
+  }
+  /* Fallback for newer Streamlit/BaseWeb checkbox markup. */
+  [data-baseweb="checkbox"] *,
+  [data-baseweb="checkbox"] label,
+  [data-baseweb="checkbox"] label span,
+  [data-baseweb="checkbox"] label p {
+    color: #26352D !important;
+    -webkit-text-fill-color: #26352D !important;
+    opacity: 1 !important;
+  }
+  
+  
+  /* Material evidence progress: keep the track neutral and fill only the measured percentage. */
+  .lima-progress-track {
+    width:100%; height:9px; margin:.8rem 0 1rem; overflow:hidden;
+    border-radius:999px; background:#E2E7DF; border:1px solid #D7DED4;
+  }
+  .lima-progress-fill {
+    height:100%; border-radius:999px; background:#203B31;
+    transition:width .25s ease;
+  }
+  /* Streamlit dataframe iframe theme is set to light explicitly in the A1 tables. */
+  
+  
+  /* Final form contrast safeguard for radio options and labels. */
+  [data-testid="stRadio"] label,
+  [data-testid="stRadio"] label *,
+  [data-baseweb="radio"] label,
+  [data-baseweb="radio"] label *,
+  [data-testid="stWidgetLabel"],
+  [data-testid="stWidgetLabel"] * {
+    color:#26352D!important;
+    -webkit-text-fill-color:#26352D!important;
+    opacity:1!important;
+    visibility:visible!important;
+  }
+  
+  /* =====================================================
+     FINAL CONTRAST FIX â€” keep the dark sidebar and buttons readable.
+     These rules intentionally come after all global label rules.
+     ===================================================== */
+  [data-testid="stSidebar"],
+  [data-testid="stSidebar"] > div,
+  [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+  [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
+  [data-testid="stSidebar"] p,
+  [data-testid="stSidebar"] span,
+  [data-testid="stSidebar"] label,
+  [data-testid="stSidebar"] label *,
+  [data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+  [data-testid="stSidebar"] [data-testid="stWidgetLabel"] *,
+  [data-testid="stSidebar"] [role="radiogroup"],
+  [data-testid="stSidebar"] [role="radiogroup"] *,
+  [data-testid="stSidebar"] [data-baseweb="radio"] *,
+  [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+  [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
+    color:#F8F7F1 !important;
+    -webkit-text-fill-color:#F8F7F1 !important;
+    opacity:1 !important;
+    visibility:visible !important;
+  }
+  [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+  [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
+    color:#D4DDD4 !important;
+    -webkit-text-fill-color:#D4DDD4 !important;
+  }
+  [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked),
+  [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) * {
+    color:#FFFFFF !important;
+    -webkit-text-fill-color:#FFFFFF !important;
+  }
+  
+  /* Keep text readable even when a Streamlit button is temporarily disabled. */
+  .stButton > button,
+  .stButton > button *,
+  [data-testid="stFormSubmitButton"] button,
+  [data-testid="stFormSubmitButton"] button *,
+  [data-testid="stDownloadButton"] button,
+  [data-testid="stDownloadButton"] button * {
+    color:#FFFFFF !important;
+    -webkit-text-fill-color:#FFFFFF !important;
+    opacity:1 !important;
+  }
+  .stButton > button:disabled,
+  [data-testid="stFormSubmitButton"] button:disabled,
+  [data-testid="stDownloadButton"] button:disabled {
+    color:#FFFFFF !important;
+    -webkit-text-fill-color:#FFFFFF !important;
+    opacity:.72 !important;
+  }

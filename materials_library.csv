@@ -1,0 +1,63 @@
+material_id,din276_group,element,name,cost_level,carbon_level,watch_outs,swap_to,gwp_a1a3_per_unit,unit,data_source,epd_id,qng_product_group,pollutant_status,labels,service_life_years,technical_note,type
+CONC_CEM1_FDN,320,Foundations,Reinforced concrete C25/30 with CEM I,€,High,Cement is the main carbon source,CONC_CEM3_FDN,,m3,OEKOBAUDAT (to fill),,,,,100,,conventional
+CONC_CEM3_FDN,320,Foundations,Concrete with CEM III/A or CEM II/C,€,Mid,,,,m3,OEKOBAUDAT or EPD (to fill),,,,,100,Slower early strength; plan formwork times,sustainable
+CONC_PRIMARY,320,Foundations,Concrete with primary gravel,€,Mid,Uses virgin resources,CONC_RC,,m3,OEKOBAUDAT (to fill),,,,,100,,conventional
+CONC_RC,320,Foundations,Recycled-aggregate concrete (RC concrete),€,Mid,,,,m3,OEKOBAUDAT or EPD (to fill),,,,,100,Replacement rates per DAfStb rules; ask the batching plant,sustainable
+KS_ETICS,330,External walls,Sand-lime brick (Kalksandstein) + ETICS,€,Mid,Needs separate insulation layer,TF_CELL,,m2,OEKOBAUDAT (to fill),,,,,60,,conventional
+TF_CELL,330,External walls,Timber frame wall with cellulose,€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,60,Fire class and sound insulation per building class,sustainable
+RC_WALL,330,External walls,Reinforced concrete wall,€€,High,Heavy cement use,CLT_WALL,,m2,OEKOBAUDAT (to fill),,,,,80,,conventional
+CLT_WALL,330,External walls,Cross-laminated timber (CLT/BSP),€€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,80,Stores carbon; encapsulation in higher building classes,sustainable
+CLAY_BLOCK_EPS,330,External walls,Perforated clay block (Hochlochziegel),€€,Mid,Some blocks filled with EPS or PUR,CLAY_BLOCK_MW,,m2,OEKOBAUDAT (to fill),,,,,80,,conventional
+CLAY_BLOCK_MW,330,External walls,Clay block filled with mineral wool or wood fibre,€€,Mid,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,80,Single-leaf wall without ETICS,sustainable
+AAC_BLOCK,330,External walls,Aerated concrete (Porenbeton),€,Mid,Energy-intensive production,HEMP_LIME,,m2,OEKOBAUDAT (to fill),,,,,60,,conventional
+HEMP_LIME,330,External walls,Hemp-lime blocks (Hanfkalk),€€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,60,Non-load-bearing infill; niche supply,sustainable
+GKB_STEEL,340,Internal walls,Plasterboard on steel studs,€,Mid,Steel studs,CLAY_BOARD,,m2,OEKOBAUDAT (to fill),,,,,40,,conventional
+CLAY_BOARD,340,Internal walls,Clay boards (Lehmbauplatten) on timber studs,€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,40,Humidity buffering; not for wet rooms,sustainable
+KS_INT,340,Internal walls,Sand-lime brick (internal),€,Mid,Heavy,CLAY_BRICK,,m2,OEKOBAUDAT (to fill),,,,,80,,conventional
+CLAY_BRICK,340,Internal walls,Unfired clay bricks (Lehmsteine),€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,80,Non-load-bearing; thermal mass,sustainable
+RC_SLAB_CEM1,350,Slabs,"Reinforced concrete flat slab, CEM I",€€,High,Largest carbon item in most buildings,TCC_SLAB,,m2,OEKOBAUDAT (to fill),,,,,100,,conventional
+TCC_SLAB,350,Slabs,Timber-concrete composite slab,€€€,Mid,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,100,Less concrete; good sound and fire performance,sustainable
+RC_SLAB_SOLID,350,Slabs,Reinforced concrete flat slab (solid),€€,High,Over-thick slabs common,VOID_SLAB,,m2,OEKOBAUDAT (to fill),,,,,100,,conventional
+VOID_SLAB,350,Slabs,Voided slab with recycled-plastic void formers,€€,Mid,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,100,Savings to be confirmed by the engineer,sustainable
+PRECAST_SLAB,350,Slabs,Concrete precast slab (Elementdecke),€€,High,Cement use,CLT_SLAB,,m2,OEKOBAUDAT (to fill),,,,,80,,conventional
+CLT_SLAB,350,Slabs,Dowel-laminated or CLT slab,€€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,80,Extra mass or topping for sound insulation,sustainable
+CEM_SCREED,350,Screed,Cement screed,€,Mid,Cement content,CAS_SCREED,,m2,OEKOBAUDAT (to fill),,,,,50,,conventional
+CAS_SCREED,350,Screed,Calcium sulfate or dry screed boards,€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,50,Calcium sulfate not for wet areas,sustainable
+BITUMEN_ROOF,360,Roofs,Bitumen membrane on flat roof,€,Mid,Oil-based; heat island,GREEN_ROOF,,m2,OEKOBAUDAT (to fill),,,,,30,,conventional
+GREEN_ROOF,360,Roofs,Extensive green roof,€€,Mid,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,30,Stores rainwater; often required in Munich development plans,sustainable
+CONC_TILE,360,Roofs,Concrete roof tiles,€,Mid,Cement,CLAY_TILE,,m2,OEKOBAUDAT (to fill),,,,,50,,conventional
+CLAY_TILE,360,Roofs,Clay or reclaimed tiles,€€,Mid,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,50,Reclaimed: check frost resistance,sustainable
+STEEL_DECK,360,Roofs,Steel trapezoidal sheet,€,High,Primary steel,TIMBER_ROOF,,m2,OEKOBAUDAT (to fill),,,,,60,,conventional
+TIMBER_ROOF,360,Roofs,Timber roof elements,€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,60,"Prefabricated, fast on site",sustainable
+EPS_ETICS,330,Insulation,EPS (Styropor) in ETICS,€,Mid,Fossil-based; flame retardants; hard to recycle,WF_ETICS,,m2,OEKOBAUDAT (to fill),,,,,40,,conventional
+WF_ETICS,330,Insulation,Wood-fibre ETICS boards,€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,40,Better summer heat protection; thicker,sustainable
+MIN_WOOL,330,Insulation,Mineral wool,€,Mid,Binder content; dust,CELLULOSE,,m3,OEKOBAUDAT (to fill),,,,,50,,conventional
+CELLULOSE,330,Insulation,Blown cellulose,€,Low,,,,m3,OEKOBAUDAT or EPD (to fill),,,,,50,Ideal for timber frame cavities,sustainable
+PUR_PIR,330,Insulation,PUR/PIR boards,€€,High,Fossil-based; blowing agents,CORK_HEMP,,m2,OEKOBAUDAT (to fill),,,,,50,,conventional
+CORK_HEMP,330,Insulation,Cork or hemp boards,€€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,50,Thicker build-up,sustainable
+XPS_PERIM,320,Perimeter,XPS under slab and at basement,€€,High,Fossil-based,FOAMGLASS,,m3,OEKOBAUDAT (to fill),,,,,80,,conventional
+FOAMGLASS,320,Perimeter,Foam-glass gravel (Schaumglasschotter),€€,Mid,,,,m3,OEKOBAUDAT or EPD (to fill),,,,,80,Load-bearing and draining; recycled glass,sustainable
+RESIN_RENDER,330,Render,Synthetic resin render (Kunstharzputz),€,Mid,Biocides against algae,MIN_RENDER,,m2,OEKOBAUDAT (to fill),,,,,30,,conventional
+MIN_RENDER,330,Render,Mineral lime or silicate render,€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,30,Biocide-free; vapour open,sustainable
+ALU_CLAD,330,Cladding,Aluminium panels (primary),€€€,High,Very energy-intensive,TIMBER_CLAD,,m2,OEKOBAUDAT (to fill),,,,,40,,conventional
+TIMBER_CLAD,330,Cladding,Larch/spruce cladding or recycled aluminium,€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,40,"Constructive timber protection, no chemicals",sustainable
+FC_CLAD,330,Cladding,Fibre cement panels,€€,Mid,Cement,CERAMIC_CLAD,,m2,OEKOBAUDAT (to fill),,,,,40,,conventional
+CERAMIC_CLAD,330,Cladding,Timber cladding or ceramic panels,€€,Mid,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,40,Check fire class for building class 4-5,sustainable
+PVC_WIN,334,Windows,PVC frames,€,Mid,"PVC, additives",TIMBER_WIN,,m2,OEKOBAUDAT (to fill),,,,,30,,conventional
+TIMBER_WIN,334,Windows,Timber windows (FSC/PEFC),€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,30,Regular coating maintenance,sustainable
+ALU_WIN,334,Windows,Aluminium frames,€€€,High,Primary aluminium,TIMBERALU_WIN,,m2,OEKOBAUDAT (to fill),,,,,40,,conventional
+TIMBERALU_WIN,334,Windows,Timber-aluminium windows,€€€,Mid,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,40,"Durable outside, timber inside",sustainable
+PU_FOAM,334,Sealing,PU expanding foam (Bauschaum),€,Mid,Isocyanates,SEAL_TAPE,,m,OEKOBAUDAT (to fill),,,,,20,,conventional
+SEAL_TAPE,334,Sealing,Pre-compressed sealing tape / EMICODE EC1,€€,Low,,,,m,OEKOBAUDAT or EPD (to fill),,,,,20,Better airtightness control,sustainable
+VINYL_FLOOR,352,Floors,Vinyl / PVC flooring,€,Mid,Plasticisers,LINO,,m2,OEKOBAUDAT (to fill),,,,,20,,conventional
+LINO,352,Floors,Linoleum or FSC parquet,€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,20,Linseed oil and jute,sustainable
+LAMINATE,352,Floors,Laminate,€,Mid,Formaldehyde in boards,WOOD_FLOOR,,m2,OEKOBAUDAT (to fill),,,,,20,,conventional
+WOOD_FLOOR,352,Floors,Solid wood or cork flooring,€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,20,Ask for low-emission certification,sustainable
+SOLV_ADH,352,Adhesives,Solvent-based floor adhesive,€,Mid,VOC (QNG 3.1.3),EC1_ADH,,m2,OEKOBAUDAT (to fill),,,,,20,,conventional
+EC1_ADH,352,Adhesives,EMICODE EC1 PLUS adhesive,€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,20,Same application,sustainable
+EMUL_PAINT,345,Paints,Standard emulsion paint (Dispersionsfarbe),€,Mid,"Preservatives, VOC",MIN_PAINT,,m2,OEKOBAUDAT (to fill),,,,,10,,conventional
+MIN_PAINT,345,Paints,"Silicate, lime or clay paint; Blauer Engel",€€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,10,Needs mineral background,sustainable
+WOOD_PRES,330,Timber protection,Chemical wood preservative,€,Mid,Biocides (QNG regulated),CONSTR_PROT,,m2,OEKOBAUDAT (to fill),,,,,50,,conventional
+CONSTR_PROT,330,Timber protection,Constructive wood protection (design),€,Low,,,,m2,OEKOBAUDAT or EPD (to fill),,,,,50,"Design decision, not a product",sustainable
+STEEL_AVG,300,Reinforcement,"Rebar/structural steel, average mix",€€,High,Blast-furnace route,STEEL_EAF,,t,OEKOBAUDAT (to fill),,,,,100,,conventional
+STEEL_EAF,300,Reinforcement,EAF steel with high recycled content,€€,Mid,,,,t,OEKOBAUDAT or EPD (to fill),,,,,100,Ask supplier for EPD per tonne,sustainable
