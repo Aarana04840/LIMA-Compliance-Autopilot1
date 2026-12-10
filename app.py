@@ -20,6 +20,29 @@ except Exception as exc:
     material_library_error = str(exc)
 
 
+def get_material_pair(material_id):
+    """Return (conventional/current record, sustainable alternative) in either direction."""
+    if material_library.empty:
+        return None, None
+    material_id = str(material_id)
+    current_matches = material_library[material_library["material_id"].astype(str) == material_id]
+    if current_matches.empty:
+        return None, None
+    current = current_matches.iloc[0]
+    linked_id = str(current.get("swap_to", "")).strip()
+    if linked_id:
+        linked_matches = material_library[material_library["material_id"].astype(str) == linked_id]
+        if not linked_matches.empty:
+            return current, linked_matches.iloc[0]
+    # A user may already have swapped the project material to its alternative.
+    reverse_matches = material_library[
+        material_library["swap_to"].astype(str).str.strip() == material_id
+    ]
+    if not reverse_matches.empty:
+        return reverse_matches.iloc[0], current
+    return current, None
+
+
 def load_rule_base():
     """Load the editable, specification-derived screening rules."""
     rules_path = Path(__file__).parent / "data" / "rules.json"
@@ -210,6 +233,25 @@ with st.sidebar:
     st.divider()
     st.caption("LIMA · STARTUP LAUNCHPAD")
     st.caption("MODULE 04 · INTEGRATED PROTOTYPE")
+
+# ---------------------------------------------------------
+# SHARED WORKFLOW GUIDE
+# ---------------------------------------------------------
+if page in ["Material Assessment", "Supplier Comparison", "Decision Reports"]:
+    workflow_steps = ["Material Assessment", "Supplier Comparison", "Decision Reports"]
+    active_step = workflow_steps.index(page) + 1
+    st.markdown(
+        "<div class='lima-workflow'>"
+        "<div class='lima-workflow-label'>PROJECT WORKFLOW</div>"
+        + "".join(
+            f"<div class='lima-workflow-step {('active' if i + 1 == active_step else 'done' if i + 1 < active_step else '')}'>"
+            f"<span>{i + 1}</span>{label}</div>"
+            for i, label in enumerate(workflow_steps)
+        )
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+    st.caption("The same project material list is carried through all three stages. Save changes before moving to the next section.")
 
 # ---------------------------------------------------------
 # DASHBOARD
@@ -589,6 +631,14 @@ elif page == "Material Assessment":
                         st.write(str(selected_row["watch_outs"]) or "No watch-outs listed in the library.")
                         st.markdown("**Technical note**")
                         st.write(str(selected_row["technical_note"]) or "No technical note provided in the library.")
+                        with st.expander("Technical information to request before specification"):
+                            st.write("Ask the manufacturer or supplier for the information relevant to this product and building element:")
+                            st.markdown("- Fire classification / reaction to fire")
+                            st.markdown("- Thermal performance (e.g. U-value or lambda value, where relevant)")
+                            st.markdown("- Acoustic performance and build-up thickness, where relevant")
+                            st.markdown("- Structural / load-bearing data and installation requirements, where relevant")
+                            st.markdown("- Moisture resistance, durability and maintenance requirements")
+                            st.markdown("- Product-specific EPD, declaration of performance and applicable test certificates")
                     with details_right:
                         st.markdown("**Environmental and documentation data**")
                         st.write(f"Data source: {selected_row['data_source'] or 'Not specified'}")
@@ -629,6 +679,33 @@ elif page == "Material Assessment":
             ])
 
         project_items = st.session_state["a1_project_items"].copy()
+        if selected_ids and st.button("＋ Add selected library materials to project", key="a1_add_selected_materials", type="primary"):
+            existing_ids = set(project_items["material_id"].astype(str).tolist()) if not project_items.empty else set()
+            new_rows = []
+            for selected_id in selected_ids:
+                if str(selected_id) in existing_ids:
+                    continue
+                selected_record = material_library[material_library.material_id.astype(str) == str(selected_id)].iloc[0]
+                new_rows.append({
+                    "material_id": str(selected_id),
+                    "din276_group": str(selected_record.get("din276_group", "")),
+                    "building_element": str(selected_record.get("element", "")),
+                    "quantity": 1.0,
+                    "unit": str(selected_record.get("unit", "")),
+                    "hoai_phase": current_setup["hoai_phase"],
+                    "gwp_a1a3_per_unit": pd.to_numeric(selected_record.get("gwp_a1a3_per_unit", ""), errors="coerce"),
+                    "gwp_data_source": str(selected_record.get("data_source", "")),
+                    "epd_id": str(selected_record.get("epd_id", "")),
+                    "pollutant_status": str(selected_record.get("pollutant_status", "")),
+                    "labels": str(selected_record.get("labels", "")),
+                })
+            if new_rows:
+                st.session_state["a1_project_items"] = pd.concat([project_items, pd.DataFrame(new_rows)], ignore_index=True)
+                st.session_state.pop("a1_project_items_editor", None)
+                st.success(f"Added {len(new_rows)} material(s). Review and edit the quantities in the project list below.")
+                st.rerun()
+            else:
+                st.info("The selected materials are already in the project list.")
         add_col1, add_col2, add_col3 = st.columns([2, 1, 1])
         with add_col1:
             add_material_id = st.selectbox(
@@ -1126,6 +1203,7 @@ elif page == "Material Assessment":
                 "GWP value plus source, pollutant status, and product labels. DoP and safety-data evidence "
                 "are displayed as checks but cannot be confirmed from this CSV. A recorded field is not independent verification."
             )
+            st.info("Practical improvement from user feedback: assign an owner to each missing document (architect, contractor, supplier or specialist) and agree when it is needed. The current prototype identifies evidence gaps; shared responsibility assignment is a future integration.")
             missing_df = pd.DataFrame(missing_evidence_rows)
             if not missing_df.empty:
                 st.markdown("**Missing evidence / follow-up list**")
@@ -1235,17 +1313,21 @@ elif page == "Supplier Comparison":
             base_rows = material_library[material_library.material_id.astype(str) == mid]
             if base_rows.empty:
                 continue
-            base_row = base_rows.iloc[0]
-            alt_id = str(base_row.get("swap_to", "")).strip()
-            alt_rows = material_library[material_library.material_id.astype(str) == alt_id] if alt_id else material_library.iloc[0:0]
-            if alt_rows.empty:
+            base_row, alt = get_material_pair(mid)
+            if base_row is None or alt is None:
                 continue
-            alt = alt_rows.iloc[0]
             comparisons.append((item, base_row, alt))
 
         if not comparisons:
             st.warning("The materials in this project do not have a linked alternative in the supplied CSV library yet.")
         else:
+            st.markdown("### What to compare before choosing a supplier")
+            st.markdown(
+                "Use the indicative comparison below as a starting point. For a real procurement decision, "
+                "confirm the price for the required quantity, stock availability, delivery date to site, "
+                "payment terms, tender compliance and product approval documents."
+            )
+            st.caption("The current supplier examples are fictional. They demonstrate the comparison workflow and must not be used as market quotations.")
             for idx, (item, baseline, alternative) in enumerate(comparisons):
                 alt_id = str(alternative.material_id)
                 with st.container(border=True):
@@ -1289,6 +1371,14 @@ elif page == "Supplier Comparison":
                         ]
                     offer_df = pd.DataFrame(offers)
                     st.dataframe(offer_df, use_container_width=True, hide_index=True)
+                    st.caption("Supplier price, availability, lead time and document status are illustrative placeholders. No live supplier feed or binding quotation is connected.")
+                    with st.expander("Information not yet available in this prototype"):
+                        st.markdown("- Live supplier catalogue and verified product identity")
+                        st.markdown("- Price calculated for the project's actual quantity, including transport and installation")
+                        st.markdown("- Confirmed stock, delivery slot and payment terms")
+                        st.markdown("- Downloadable EPD, declaration of performance, fire classification and technical datasheets")
+                        st.markdown("- Quote request / tender integration and supplier response tracking")
+                    st.info("Future integration: connect verified supplier catalogues and quote-request workflows so that indicative examples can be replaced by current, project-specific offers.")
                     saved = st.session_state["lima_supplier_choices"].get(alt_id, {})
                     supplier_names = [o["Supplier"] for o in offers]
                     chosen = st.selectbox(
@@ -1331,6 +1421,7 @@ elif page == "Decision Reports":
         "documentation, funding and certification considerations. These are decision-support previews, "
         "not official compliance, funding or certification decisions."
     )
+    st.caption("This page contains product decision reports only. Interview questions, participant ratings and research notes are collected separately and are not part of the LIMA application.")
 
     setup = st.session_state.get("a1_project_setup", {
         "project_name": PROJECT["name"], "building_type": "Residential", "project_type": "New build",
@@ -1355,10 +1446,10 @@ elif page == "Decision Reports":
             mid=str(item.get("material_id", ""))
             match=material_library[material_library.material_id.astype(str)==mid]
             if match.empty: continue
-            base=match.iloc[0]
-            alt_id=str(base.get("swap_to", "")).strip()
-            alt_match=material_library[material_library.material_id.astype(str)==alt_id] if alt_id else material_library.iloc[0:0]
-            alt=alt_match.iloc[0] if not alt_match.empty else None
+            base, alt = get_material_pair(mid)
+            if base is None:
+                continue
+            alt_id = str(alt.get("material_id", "")) if alt is not None else ""
             choice=supplier_choices.get(alt_id,{})
             rows.append({
                 "Building element": str(base.get("element", "")),
@@ -1383,13 +1474,12 @@ elif page == "Decision Reports":
                 for _, item in items.iterrows():
                     match=material_library[material_library.material_id.astype(str)==str(item.get("material_id", ""))]
                     if match.empty: continue
-                    base=match.iloc[0]
-                    alt_id=str(base.get("swap_to", "")).strip()
-                    alt_match=material_library[material_library.material_id.astype(str)==alt_id] if alt_id else material_library.iloc[0:0]
+                    base, alt = get_material_pair(str(item.get("material_id", "")))
+                    if base is None:
+                        continue
                     st.markdown(f"**{base.get('element','Material')}: {base.get('name','')}**")
                     st.write(f"Current relative carbon: {base.get('carbon_level') or 'Not provided'}")
-                    if not alt_match.empty:
-                        alt=alt_match.iloc[0]
+                    if alt is not None:
                         st.write(f"Potential alternative: {alt.get('name','')} · relative carbon: {alt.get('carbon_level') or 'Not provided'}")
                         st.write(f"Potential watch-outs: {alt.get('watch_outs') or 'Not recorded in the library'}")
                         st.write(f"Technical note: {alt.get('technical_note') or 'Not recorded in the library'}")
@@ -1403,6 +1493,7 @@ elif page == "Decision Reports":
                 st.write("The material review above is combined with supplier, cost, documentation and project delivery considerations.")
                 st.markdown("### Commercial considerations")
                 st.write("Supplier prices and delivery estimates are illustrative placeholders. Obtain current supplier quotations before budgeting or procurement.")
+                st.write("For project-level comparison, the next development step is to calculate total material cost from verified unit prices, quantities, transport and installation. This calculation is not available in the current prototype.")
                 for row in rows:
                     st.markdown(f"**{row['Potential alternative']}**")
                     st.write(f"Supplier: {row['Selected supplier']} · Indicative price: {row['Indicative price']} · Technical review: {row['Technical review']}")
@@ -1411,6 +1502,12 @@ elif page == "Decision Reports":
                 st.write("For Munich city-owned plots, check the current status of the municipal Ökologischer Kriterienkatalog and any funding programme before relying on it. The Munich FKG programme was reported as paused in the supplied project brief; do not treat it as currently available.")
                 st.markdown("### Regulatory and project risk")
                 st.write("EPBD whole-life GWP disclosure, technical suitability, fire performance, structural design, moisture, acoustics, service life and documentation completeness may affect the final decision. Specialist verification remains necessary.")
+                st.markdown("### Future integrations")
+                st.markdown("- Verified GWP values linked to ÖKOBAUDAT datasets and product-specific EPDs.")
+                st.markdown("- Manufacturer datasheets for fire, thermal, acoustic, structural and moisture performance.")
+                st.markdown("- Live supplier prices, stock, delivery dates and binding quotations.")
+                st.markdown("- Document ownership, upload and approval workflows for project teams.")
+                st.markdown("- Up-to-date funding and certification checks based on official programme data and the complete project.")
                 st.success("Report B combines environmental, financial, documentation, funding, certification and delivery considerations.")
             st.caption("Illustrative decision-support prototype. Relative cost/carbon labels come from the supplied CSV. Blank GWP, EPD and pollutant fields remain unknown; no missing values have been invented. Supplier details are fictional. No official KFN, QNG, DGNB or EPBD determination is made.")
         else:
