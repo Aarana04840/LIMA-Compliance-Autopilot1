@@ -129,85 +129,74 @@ button[role="tab"][aria-selected="true"] {color:var(--lima-forest)!important;bor
 
 
 /* =====================================================
-   LIMA â€” TEXT CLARITY FIX
-   Only improves text/background contrast.
-   Does not change layout, sizing, spacing or functionality.
+   LIMA â€” precise text contrast correction
+   Keep the existing design, dark input fields and white
+   sidebar text. Only improve labels and muted text on
+   the LIGHT main canvas.
    ===================================================== */
 
-/* Make informational panels light, so their text is readable.
-   This fixes the dark text on dark-blue panel visible in the screenshot. */
+/* Main-canvas field labels: dark text on the cream background */
+section.main [data-testid="stWidgetLabel"],
+section.main [data-testid="stWidgetLabel"] p,
+section.main [data-testid="stWidgetLabel"] span,
+section.main .stTextInput > label,
+section.main .stTextArea > label,
+section.main .stNumberInput > label,
+section.main .stSelectbox > label,
+section.main .stMultiSelect > label,
+section.main .stDateInput > label,
+section.main .stTimeInput > label,
+section.main .stRadio > label,
+section.main .stCheckbox > label,
+section.main .stSlider > label,
+section.main .stFileUploader > label,
+section.main [data-testid="stForm"] label {
+  color: #293A32 !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #293A32 !important;
+}
+
+/* Captions and helper text on the cream canvas */
+section.main [data-testid="stCaptionContainer"],
+section.main [data-testid="stCaptionContainer"] p,
+section.main .stCaption,
+section.main small,
+section.main [data-testid="stHelp"],
+section.main [data-testid="stTooltipContent"] {
+  color: #5D6A62 !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #5D6A62 !important;
+}
+
+/* Informational alert: light blue panel with dark readable text */
 section.main [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]),
 section.main [data-testid="stAlert"]:has(svg[aria-label*="info"]),
 section.main [data-testid="stAlert"]:has(svg[title*="info"]) {
   background: #EAF0F5 !important;
-  border: 1px solid #CBD8E3 !important;
-  color: #263746 !important;
+  border: 1px solid #D3DEE8 !important;
 }
-section.main [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) *,
-section.main [data-testid="stAlert"]:has(svg[aria-label*="info"]) *,
-section.main [data-testid="stAlert"]:has(svg[title*="info"]) * {
-  color: #263746 !important;
+section.main [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) p,
+section.main [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) span,
+section.main [data-testid="stAlert"]:has(svg[aria-label*="info"]) p,
+section.main [data-testid="stAlert"]:has(svg[aria-label*="info"]) span,
+section.main [data-testid="stAlert"]:has(svg[title*="info"]) p,
+section.main [data-testid="stAlert"]:has(svg[title*="info"]) span {
+  color: #293A32 !important;
   opacity: 1 !important;
+  -webkit-text-fill-color: #293A32 !important;
 }
 
-/* Labels above inputs and form fields */
-section.main label,
-section.main label *,
-section.main [data-testid="stWidgetLabel"],
-section.main [data-testid="stWidgetLabel"] *,
-section.main [data-testid="stMarkdownContainer"] label,
-section.main [data-testid="stMarkdownContainer"] label *,
-section.main [data-testid="stForm"] label,
-section.main [data-testid="stForm"] label * {
-  color: #26352D !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-/* Help text and captions: darker grey, not near-white */
-section.main [data-testid="stCaptionContainer"],
-section.main [data-testid="stCaptionContainer"] *,
-section.main .stCaption,
-section.main small {
-  color: #59685F !important;
-  opacity: 1 !important;
-}
-
-/* Text inside dropdowns, number inputs and text inputs */
+/* Preserve white text in dark input controls */
 section.main input,
 section.main textarea,
-section.main [data-baseweb="select"] *,
-section.main [data-baseweb="input"] *,
-section.main [data-baseweb="textarea"] *,
-section.main [data-testid="stNumberInput"] *,
-section.main [data-testid="stTextInput"] * {
-  color: #26352D !important;
+section.main [data-baseweb="select"] input,
+section.main [data-baseweb="select"] [role="combobox"],
+section.main [data-baseweb="select"] div[class*="singleValue"],
+section.main [data-baseweb="select"] div[class*="placeholder"] {
+  color: #F7F5EF !important;
+  -webkit-text-fill-color: #F7F5EF !important;
   opacity: 1 !important;
 }
 
-/* Keep placeholder text readable without making it look like entered text */
-section.main input::placeholder,
-section.main textarea::placeholder {
-  color: #78847C !important;
-  opacity: 1 !important;
-}
-
-/* Radio buttons, checkboxes and multiselect option labels */
-section.main [role="radiogroup"] label,
-section.main [role="radiogroup"] label *,
-section.main [data-testid="stCheckbox"] label,
-section.main [data-testid="stCheckbox"] label *,
-section.main [data-testid="stMultiSelect"] label,
-section.main [data-testid="stMultiSelect"] label * {
-  color: #26352D !important;
-  opacity: 1 !important;
-}
-
-/* Main content text: never render muted text at low opacity */
-section.main [data-testid="stMarkdownContainer"],
-section.main [data-testid="stMarkdownContainer"] p,
-section.main [data-testid="stMarkdownContainer"] span,
-section.main [data-testid="stMarkdownContainer"] strong,
-section.main [data-testid="stMarkdownContainer"] li {
-  opacity: 1 !important;
-}
+/* Preserve existing dark-green sidebar and its white navigation text:
+   intentionally no sidebar color overrides here. */
