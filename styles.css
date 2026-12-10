@@ -1,5 +1,5 @@
 /* =====================================================
-   LIMA | ARCHITECTURE STUDIO â€” refined contrast edition
+   LIMA | ARCHITECTURE STUDIO Ã¢â‚¬â€ refined contrast edition
    ===================================================== */
 :root {
   --lima-forest:#203B31; --lima-forest-2:#2D4A3D;
@@ -187,4 +187,62 @@ button[role="tab"][aria-selected="true"] {color:var(--lima-forest)!important;bor
 .stApp [data-testid="stMain"] [data-testid="stFormSubmitButton"] button {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
+}
+/* =====================================================
+   LIMA FINAL PROTOTYPE â€” workflow and usability refinements
+   ===================================================== */
+.lima-workflow {
+  display:flex; align-items:center; gap:.65rem; flex-wrap:wrap;
+  padding:.85rem 1rem; margin:.25rem 0 1rem;
+  background:var(--lima-paper); border:1px solid var(--lima-line);
+  border-radius:14px; box-shadow:0 4px 16px rgba(32,59,49,.035);
+}
+.lima-workflow-label {
+  width:100%; color:var(--lima-muted); font-size:.68rem;
+  font-weight:700; letter-spacing:.12em;
+}
+.lima-workflow-step {
+  display:flex; align-items:center; gap:.5rem;
+  padding:.48rem .7rem; border-radius:9px;
+  color:var(--lima-muted); font-size:.88rem; font-weight:600;
+}
+.lima-workflow-step span {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:1.55rem; height:1.55rem; border-radius:50%;
+  background:#EDF0EA; color:var(--lima-muted); font-size:.78rem;
+}
+.lima-workflow-step.done { color:var(--lima-green-ink); background:var(--lima-green-bg); }
+.lima-workflow-step.done span { color:#fff; background:var(--lima-green-ink); }
+.lima-workflow-step.active { color:#fff; background:var(--lima-forest); }
+.lima-workflow-step.active span { color:var(--lima-forest); background:#fff; }
+
+/* Strong, consistent contrast in all main-area controls, including dropdown menus. */
+.stApp [data-testid="stMain"] [data-baseweb="select"] [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stMain"] [data-baseweb="select"] span,
+.stApp [data-testid="stMain"] [data-baseweb="select"] input,
+.stApp [data-testid="stMain"] [data-baseweb="input"] input,
+.stApp [data-testid="stMain"] [data-baseweb="textarea"] textarea {
+  color:var(--lima-ink)!important;
+  -webkit-text-fill-color:var(--lima-ink)!important;
+}
+[data-baseweb="popover"] [role="option"] { background:var(--lima-paper)!important; }
+[data-baseweb="popover"] [role="option"][aria-selected="true"] { background:var(--lima-sage-pale)!important; }
+
+/* Make data tables easier to scan without changing their content. */
+[data-testid="stDataFrame"], [data-testid="stTable"] {
+  border:1px solid var(--lima-line)!important; border-radius:12px!important;
+}
+[data-testid="stDataFrame"] * { font-size:.9rem; }
+[data-testid="stExpander"] details { border-radius:12px!important; }
+[data-testid="stExpander"] summary { font-weight:600!important; }
+
+/* Improve keyboard focus and small-screen layout. */
+.stButton button:focus-visible, button[role="tab"]:focus-visible,
+input:focus-visible, textarea:focus-visible {
+  outline:3px solid var(--lima-sand)!important; outline-offset:2px!important;
+}
+@media (max-width:760px) {
+  .block-container { padding-left:1rem!important; padding-right:1rem!important; }
+  .lima-workflow { gap:.3rem; }
+  .lima-workflow-step { font-size:.78rem; padding:.4rem .5rem; }
 }
