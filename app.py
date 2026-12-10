@@ -608,11 +608,8 @@ elif page == "Material Assessment":
                 selected_row = material_library[
                     material_library["material_id"].astype(str) == material_id
                 ].iloc[0]
-                alternative_id = str(selected_row.get("swap_to", "")).strip()
-                alternative_rows = material_library[
-                    material_library["material_id"].astype(str) == alternative_id
-                ] if alternative_id else material_library.iloc[0:0]
-                alternative_row = alternative_rows.iloc[0] if not alternative_rows.empty else None
+                pair_base, pair_alternative = get_material_pair(material_id)
+                alternative_row = pair_alternative
 
                 with st.container(border=True):
                     st.markdown(f"#### {selected_row['name']}")
@@ -733,9 +730,26 @@ elif page == "Material Assessment":
                 "pollutant_status": str(add_row.get("pollutant_status", "")),
                 "labels": str(add_row.get("labels", "")),
             }
-            st.session_state["a1_project_items"] = pd.concat(
-                [project_items, pd.DataFrame([new_item])], ignore_index=True
-            )
+            # Avoid accidental duplicate lines when the same material is added
+            # through both the multi-select and single-material controls.
+            same_line = (
+                project_items["material_id"].astype(str).eq(str(add_material_id))
+                & project_items["building_element"].astype(str).eq(str(new_item["building_element"]))
+                & project_items["unit"].astype(str).eq(str(new_item["unit"]))
+            ) if not project_items.empty else pd.Series(dtype=bool)
+            if not project_items.empty and same_line.any():
+                first_index = project_items.index[same_line][0]
+                project_items.loc[first_index, "quantity"] = (
+                    pd.to_numeric(project_items.loc[first_index, "quantity"], errors="coerce")
+                    + float(add_quantity)
+                )
+                st.session_state["a1_project_items"] = project_items
+                st.success("This material was already in the project list. Its quantity has been updated instead of creating a duplicate row.")
+            else:
+                st.session_state["a1_project_items"] = pd.concat(
+                    [project_items, pd.DataFrame([new_item])], ignore_index=True
+                )
+                st.success("Material added to the project list.")
             st.session_state.pop("a1_project_items_editor", None)
             st.rerun()
 
@@ -998,53 +1012,33 @@ elif page == "Material Assessment":
         else:
             for row_index, item in project_items.reset_index(drop=True).iterrows():
                 mid = str(item["material_id"])
-                librow = material_library[material_library.material_id.astype(str) == mid]
-                if librow.empty:
+                base, alternative = get_material_pair(mid)
+                if base is None or alternative is None:
+                    st.caption(f"{mid}: no linked alternative is recorded in the library.")
                     continue
-                librow = librow.iloc[0]
-                alt_id = str(librow.get("swap_to", "")).strip()
-                alt_rows = material_library[material_library.material_id.astype(str) == alt_id] if alt_id else material_library.iloc[0:0]
-                if not alt_rows.empty:
-                    alt = alt_rows.iloc[0]
-                    swap_col1, swap_col2, swap_col3 = st.columns([3, 3, 1])
-                    swap_col1.write(f"**{librow['name']}**")
-                    swap_col2.write(f"Potential alternative: **{alt['name']}**")
-                    if swap_col3.button("Swap", key=f"a1_swap_{row_index}_{mid}"):
-                        updated = st.session_state["a1_project_items"].copy()
-                        updated.at[row_index, "material_id"] = alt_id
-                        updated.at[row_index, "din276_group"] = alt["din276_group"]
-                        updated.at[row_index, "building_element"] = alt["element"]
-                        updated.at[row_index, "unit"] = alt["unit"]
-                        updated.at[row_index, "gwp_a1a3_per_unit"] = pd.to_numeric(alt.get("gwp_a1a3_per_unit", ""), errors="coerce")
-                        updated.at[row_index, "gwp_data_source"] = str(alt.get("data_source", ""))
-                        updated.at[row_index, "epd_id"] = str(alt.get("epd_id", ""))
-                        updated.at[row_index, "pollutant_status"] = str(alt.get("pollutant_status", ""))
-                        updated.at[row_index, "labels"] = str(alt.get("labels", ""))
-                        st.session_state["a1_project_items"] = updated
-                        st.session_state.pop("a1_project_items_editor", None)
-                        st.success(f"Swapped to {alt['name']}. Project-level evidence fields now reflect the alternative library record.")
-                        st.rerun()
-                    st.caption(f"Relative cost: {librow['cost_level'] or '—'} → {alt['cost_level'] or '—'} · Relative carbon: {librow['carbon_level'] or '—'} → {alt['carbon_level'] or '—'} · Technical note: {alt['technical_note'] or 'Verify technical suitability.'}")
-                    # Show quantified savings only if both records have numeric GWP, traceable sources and comparable units.
-                    old_gwp = pd.to_numeric(item.get("gwp_a1a3_per_unit", librow.get("gwp_a1a3_per_unit", "")), errors="coerce")
-                    new_gwp = pd.to_numeric(alt.get("gwp_a1a3_per_unit", ""), errors="coerce")
-                    old_src = str(item.get("gwp_data_source", "") or librow.get("data_source", "")).strip()
-                    new_src = str(alt.get("data_source", "")).strip()
-                    old_ok = pd.notna(old_gwp) and bool(old_src) and "to fill" not in old_src.lower() and "placeholder" not in old_src.lower()
-                    new_ok = pd.notna(new_gwp) and bool(new_src) and "to fill" not in new_src.lower() and "placeholder" not in new_src.lower()
-                    if old_ok and new_ok and str(item.get("unit", librow["unit"])) == str(alt["unit"]):
-                        qty_for_swap = pd.to_numeric(item.get("quantity", 0), errors="coerce")
-                        old_life = pd.to_numeric(librow.get("service_life_years", ""), errors="coerce")
-                        new_life = pd.to_numeric(alt.get("service_life_years", ""), errors="coerce")
-                        old_rep = max(0, math.ceil(50 / float(old_life)) - 1) if pd.notna(old_life) and old_life > 0 else 0
-                        new_rep = max(0, math.ceil(50 / float(new_life)) - 1) if pd.notna(new_life) and new_life > 0 else 0
-                        saved = float(qty_for_swap) * (float(old_gwp) * (1 + old_rep) - float(new_gwp) * (1 + new_rep))
-                        st.caption(f"Estimated A1–A3 difference over 50 years: {saved:,.2f} kg CO₂e (positive = lower for the alternative).")
-                    else:
-                        st.caption("Carbon savings cannot be quantified yet: verified GWP values and traceable sources are required for both materials, with comparable units.")
-                else:
-                    st.caption(f"{librow['name']}: no linked alternative is recorded in the library.")
-        st.caption("A swap updates the project material list. Carbon savings are only quantified when both original and alternative have verified numeric GWP values and traceable sources; relative carbon labels are not converted into invented kg CO₂e.")
+                current_is_base = str(base.get("material_id")) == mid
+                target = alternative if current_is_base else base
+                current_record = base if current_is_base else alternative
+                swap_col1, swap_col2, swap_col3 = st.columns([3, 3, 1])
+                swap_col1.write(f"**{current_record['name']}**")
+                swap_col2.write(f"Potential alternative: **{target['name']}**")
+                if swap_col3.button("Swap", key=f"a1_swap_{row_index}_{mid}"):
+                    updated = st.session_state["a1_project_items"].copy()
+                    updated.at[row_index, "material_id"] = str(target["material_id"])
+                    updated.at[row_index, "din276_group"] = target["din276_group"]
+                    updated.at[row_index, "building_element"] = target["element"]
+                    updated.at[row_index, "unit"] = target["unit"]
+                    updated.at[row_index, "gwp_a1a3_per_unit"] = pd.to_numeric(target.get("gwp_a1a3_per_unit", ""), errors="coerce")
+                    updated.at[row_index, "gwp_data_source"] = str(target.get("data_source", ""))
+                    updated.at[row_index, "epd_id"] = str(target.get("epd_id", ""))
+                    updated.at[row_index, "pollutant_status"] = str(target.get("pollutant_status", ""))
+                    updated.at[row_index, "labels"] = str(target.get("labels", ""))
+                    st.session_state["a1_project_items"] = updated
+                    st.session_state.pop("a1_project_items_editor", None)
+                    st.success(f"Swapped to {target['name']}. Project-level evidence fields now reflect the selected library record.")
+                    st.rerun()
+                st.caption(f"Relative cost: {current_record['cost_level'] or '—'} → {target['cost_level'] or '—'} · Relative carbon: {current_record['carbon_level'] or '—'} → {target['carbon_level'] or '—'} · Technical note: {target['technical_note'] or 'Verify technical suitability.'}")
+                st.caption("Carbon savings are quantified only when both materials have verified numeric GWP values, traceable sources and comparable units.")
 
         st.divider()
         st.markdown("### 9. Material checks")
@@ -1349,25 +1343,25 @@ elif page == "Supplier Comparison":
                     # Supplier examples are illustrative and tied to the selected material type.
                     if "Concrete" in str(alternative['element']) or "Concrete" in str(alternative['name']):
                         offers = [
-                            {"Supplier": "GreenBuild Materials", "Indicative price": "€142 / m³", "Delivery": "2–3 weeks", "Documents": "EPD status to verify"},
-                            {"Supplier": "EcoConcrete GmbH", "Indicative price": "€158 / m³", "Delivery": "3–4 weeks", "Documents": "EPD status to verify"},
-                            {"Supplier": "EcoMaterials", "Indicative price": "€151 / m³", "Delivery": "Approx. 2 weeks", "Documents": "EPD status to verify"},
+                            {"Supplier": "GreenBuild Materials", "Indicative price": "€142 / m³", "Delivery": "2–3 weeks", "Availability": "To verify", "Minimum order": "To verify", "Payment terms": "To verify", "Documents": "EPD status to verify"},
+                            {"Supplier": "EcoConcrete GmbH", "Indicative price": "€158 / m³", "Delivery": "3–4 weeks", "Availability": "To verify", "Minimum order": "To verify", "Payment terms": "To verify", "Documents": "EPD status to verify"},
+                            {"Supplier": "EcoMaterials", "Indicative price": "€151 / m³", "Delivery": "Approx. 2 weeks", "Availability": "To verify", "Minimum order": "To verify", "Payment terms": "To verify", "Documents": "EPD status to verify"},
                         ]
                     elif "Insulation" in str(alternative['element']) or "fibre" in str(alternative['name']).lower():
                         offers = [
-                            {"Supplier": "NaturDämm", "Indicative price": "€34 / m²", "Delivery": "1–2 weeks", "Documents": "EPD status to verify"},
-                            {"Supplier": "BioBuild Supply", "Indicative price": "€39 / m²", "Delivery": "2–3 weeks", "Documents": "EPD status to verify"},
-                            {"Supplier": "EcoPanel GmbH", "Indicative price": "€36 / m²", "Delivery": "Approx. 2 weeks", "Documents": "EPD status to verify"},
+                            {"Supplier": "NaturDämm", "Indicative price": "€34 / m²", "Delivery": "1–2 weeks", "Availability": "To verify", "Minimum order": "To verify", "Payment terms": "To verify", "Documents": "EPD status to verify"},
+                            {"Supplier": "BioBuild Supply", "Indicative price": "€39 / m²", "Delivery": "2–3 weeks", "Availability": "To verify", "Minimum order": "To verify", "Payment terms": "To verify", "Documents": "EPD status to verify"},
+                            {"Supplier": "EcoPanel GmbH", "Indicative price": "€36 / m²", "Delivery": "Approx. 2 weeks", "Availability": "To verify", "Minimum order": "To verify", "Payment terms": "To verify", "Documents": "EPD status to verify"},
                         ]
                     elif "Window" in str(alternative['element']):
                         offers = [
-                            {"Supplier": "Alpine Window Co.", "Indicative price": "€420 / unit", "Delivery": "5–6 weeks", "Documents": "Technical data to verify"},
-                            {"Supplier": "NordFenster", "Indicative price": "€465 / unit", "Delivery": "4–5 weeks", "Documents": "Technical data to verify"},
+                            {"Supplier": "Alpine Window Co.", "Indicative price": "€420 / unit", "Delivery": "5–6 weeks", "Availability": "To verify", "Minimum order": "To verify", "Payment terms": "To verify", "Documents": "Technical data to verify"},
+                            {"Supplier": "NordFenster", "Indicative price": "€465 / unit", "Delivery": "4–5 weeks", "Availability": "To verify", "Minimum order": "To verify", "Payment terms": "To verify", "Documents": "Technical data to verify"},
                         ]
                     else:
                         offers = [
-                            {"Supplier": "GreenBuild Materials", "Indicative price": "Request quote", "Delivery": "To confirm", "Documents": "To verify"},
-                            {"Supplier": "EcoMaterials", "Indicative price": "Request quote", "Delivery": "To confirm", "Documents": "To verify"},
+                            {"Supplier": "GreenBuild Materials", "Indicative price": "Request quote", "Delivery": "To confirm", "Availability": "To verify", "Minimum order": "To verify", "Payment terms": "To verify", "Documents": "To verify"},
+                            {"Supplier": "EcoMaterials", "Indicative price": "Request quote", "Delivery": "To confirm", "Availability": "To verify", "Minimum order": "To verify", "Payment terms": "To verify", "Documents": "To verify"},
                         ]
                     offer_df = pd.DataFrame(offers)
                     st.dataframe(offer_df, use_container_width=True, hide_index=True)
@@ -1459,6 +1453,8 @@ elif page == "Decision Reports":
                 "Relative carbon (current → alternative)": f"{base.get('carbon_level') or 'Unknown'} → {alt.get('carbon_level') or 'Unknown'}" if alt is not None else "Unknown",
                 "Selected supplier": choice.get("supplier", "Not selected"),
                 "Indicative price": choice.get("indicative_price", "Not available"),
+                "Delivery": choice.get("delivery", "To confirm"),
+                "Documents": choice.get("documents", "To verify"),
                 "Technical review": choice.get("technical_status", "Not started"),
             })
         if rows:
@@ -1483,7 +1479,13 @@ elif page == "Decision Reports":
                         st.write(f"Potential alternative: {alt.get('name','')} · relative carbon: {alt.get('carbon_level') or 'Not provided'}")
                         st.write(f"Potential watch-outs: {alt.get('watch_outs') or 'Not recorded in the library'}")
                         st.write(f"Technical note: {alt.get('technical_note') or 'Not recorded in the library'}")
-                    st.write(f"GWP A1–A3: {base.get('gwp_a1a3_per_unit') or 'Not available in supplied data'} {base.get('unit','')}")
+                    gwp_value = base.get("gwp_a1a3_per_unit")
+                    gwp_numeric = pd.to_numeric(gwp_value, errors="coerce")
+                    if pd.notna(gwp_numeric):
+                        st.write(f"GWP A1–A3: {float(gwp_numeric):g} kg CO₂e/{base.get('unit', 'unit')}")
+                    else:
+                        st.write("GWP A1–A3: Not available in supplied data")
+                        st.caption(f"Reference unit: {base.get('unit', 'Not specified')}")
                     st.write(f"EPD: {base.get('epd_id') or 'Not provided'} · Data source: {base.get('data_source') or 'Not specified'}")
                 st.success("Report A presents environmental and material-evidence information only.")
             with report_b:
@@ -1496,7 +1498,7 @@ elif page == "Decision Reports":
                 st.write("For project-level comparison, the next development step is to calculate total material cost from verified unit prices, quantities, transport and installation. This calculation is not available in the current prototype.")
                 for row in rows:
                     st.markdown(f"**{row['Potential alternative']}**")
-                    st.write(f"Supplier: {row['Selected supplier']} · Indicative price: {row['Indicative price']} · Technical review: {row['Technical review']}")
+                    st.write(f"Supplier: {row['Selected supplier']} · Indicative price: {row['Indicative price']} · Delivery: {row.get('Delivery', 'Not available')} · Documents: {row.get('Documents', 'To verify')} · Technical review: {row['Technical review']}")
                 st.markdown("### Funding and certification considerations")
                 st.write("KfW KFN 297/298, QNG and DGNB requirements must be checked against the complete project, including energy performance and required evidence. Material selection alone does not establish eligibility or certification.")
                 st.write("For Munich city-owned plots, check the current status of the municipal Ökologischer Kriterienkatalog and any funding programme before relying on it. The Munich FKG programme was reported as paused in the supplied project brief; do not treat it as currently available.")
